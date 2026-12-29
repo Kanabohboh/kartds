@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>カートDSプレイヤー</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="カートDS">
+<meta name="theme-color" content="#23272e">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="screen"></canvas>
+  <div id="kerb" aria-hidden="true"></div>
+  <div id="pad" aria-hidden="true">
+    <div class="b dpad" id="dpad"><svg viewBox="0 0 100 100"><path class="cross" d="M35 6a5 5 0 0 1 5-5h20a5 5 0 0 1 5 5v29h29a5 5 0 0 1 5 5v20a5 5 0 0 1-5 5H65v29a5 5 0 0 1-5 5H40a5 5 0 0 1-5-5V65H6a5 5 0 0 1-5-5V40a5 5 0 0 1 5-5h29z"/><path data-k="64" class="ar" d="M50 10l9 14H41z"/><path data-k="128" class="ar" d="M50 90l9-14H41z"/><path data-k="32" class="ar" d="M10 50l14-9v18z"/><path data-k="16" class="ar" d="M90 50l-14-9v18z"/></svg></div>
+    <div class="b face" id="bA">A<small>アクセル</small></div>
+    <div class="b face" id="bB">B<small>ブレーキ</small></div>
+    <div class="b face" id="bX">X</div>
+    <div class="b face" id="bY">Y</div>
+    <div class="b sh" id="bL">L<small>アイテム</small></div>
+    <div class="b sh" id="bR">R<small>ドリフト</small></div>
+    <div class="b st" id="bSel">SELECT</div>
+    <div class="b st" id="bSta">START</div>
+  </div>
+  <div id="bar">
+    <button id="btnMenu" aria-label="メニューを開いて一時停止"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+  </div>
+</div>
+
+<div id="start">
+  <div class="card">
+    <div class="stripe" aria-hidden="true"></div>
+    <h1>カートDSプレイヤー</h1>
+    <p id="lead">マリオカートDSのROMファイル（.nds）を選ぶと始まります。ファイルはこの端末の中だけで使い、外へは送りません。</p>
+    <button id="btnResume" class="go" hidden>前回の続きから遊ぶ</button>
+    <button id="btnPick" class="go">ROMファイルを選ぶ</button>
+    <p class="drop">パソコンでは、ここへファイルをドラッグしても読み込めます。</p>
+    <p id="err" role="alert"></p>
+  </div>
+</div>
+
+<div id="menu" hidden>
+  <div class="sheet" role="dialog" aria-label="一時停止中">
+    <h2>一時停止中</h2>
+    <button id="mResume" class="go">ゲームに戻る</button>
+    <div class="row"><span>速さ</span><div class="seg" id="segSpeed"><button data-v="1">等倍</button><button data-v="1.25">1.25倍</button><button data-v="1.5">1.5倍</button></div></div>
+    <div class="row"><span>画面の並び</span><div class="seg" id="segLayout"><button data-v="side">横</button><button data-v="stack">縦</button></div></div>
+    <div class="row"><span>音</span><div class="seg" id="segSound"><button data-v="1">出す</button><button data-v="0">消す</button></div></div>
+    <div class="acts">
+    <button id="mReset" class="plain">リセット</button>
+    <div class="pair"><button id="mExport" class="plain">セーブを書き出す</button><button id="mImport" class="plain">セーブを読み込む</button></div>
+    <button id="mRom" class="plain">別のROMを選ぶ</button>
+    <button id="mForget" class="plain">端末に残したROMを消す</button>
+    </div>
+    <p class="note" id="note"></p>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+<input type="file" id="file" hidden>
+<input type="file" id="fileSav" hidden>
+<script src="audio.js"></script>
+<script src="renderer.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
