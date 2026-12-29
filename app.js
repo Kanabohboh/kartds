@@ -153,9 +153,13 @@ function layout() {
     // 横持ち: 左に上画面を特大で置き、右の隙間に下画面（マップ）を小さく入れる。ボタンは半透明で重ねる
     const h = H - st, aw = W - sl - sr;
     if (side) {
-      const gap = Math.max(170, aw * 0.235), wa = Math.min(h / 0.75, aw - gap - 6);
-      a = { x: Math.round(sl), w: Math.floor(wa), h: Math.floor(wa * 0.75) }; a.y = Math.round(st + (h - a.h) / 2);
-      const wb = Math.floor(Math.min(aw - a.w - 6, a.w * 0.52)); b = { w: wb, h: Math.floor(wb * 0.75), y: a.y }; b.x = a.x + a.w + 6 + Math.max(0, (aw - a.w - 6 - wb) >> 1);
+      // 切り欠き（Dynamic Island など）のない側は、角の丸みを避ける分だけ空けて端まで使う
+      const ang = screen.orientation && screen.orientation.type ? screen.orientation.angle : window.orientation;
+      const notch = Math.max(sl, sr) > 20, L = notch && (ang === 270 || ang === -90) ? Math.min(sl, 30) : sl, R0 = notch && ang === 90 ? Math.min(sr, 12) : sr;
+      const uw = W - L - R0, wa = Math.min(h / 0.75, uw * 0.7);
+      a = { x: Math.round(L), w: Math.floor(wa), h: Math.floor(wa * 0.75) }; a.y = Math.round(st + (h - a.h) / 2);
+      const bx = a.x + a.w + 6, by = Math.max(st, notch ? 8 : 0), wb = Math.floor(Math.min(W - R0 - bx, (H - sb - by) / 0.75));
+      b = { x: Math.round(W - R0 - wb), y: by, w: wb, h: Math.floor(wb * 0.75) };
     } else {
       const ha = Math.floor((h - 3) * 0.64); a = fit(sl, st, aw, ha); b = fit(sl, st, aw, h - 3 - ha); a.y = st; b.y = a.y + a.h + 3;
     }
@@ -171,9 +175,9 @@ function layout() {
       put('bB', ax - 98 * z, ay + 12 * z, 74 * z, 74 * z, K.B);
       put('bX', ax - 90 * z, ay - 66 * z, 48 * z, 48 * z, K.X); put('bY', ax - 146 * z, ay - 44 * z, 48 * z, 48 * z, K.Y);
       // 小さいボタンは画面表示に被らないよう、右の隙間にまとめる
-      const cx = side ? Math.min(a.x + a.w + 44, ax - 177 * z) : ax - 177 * z, top = side ? b.y + b.h + 28 : st + 28;
+      const cx = side ? Math.min(a.x + a.w + 44, ax - 177 * z) : ax - 177 * z, low = side && b.y + b.h + 24 > H - sb - 104, top = low ? H - sb - 26 : side ? b.y + b.h + 24 : st + 28;
       put('bSel', cx, H - sb - 66, 72, 30, K.SEL, { w: 40, h: 17 }); put('bSta', cx, H - sb - 26, 72, 30, K.STA, { w: 40, h: 20 });
-      bar.style.cssText = `left:${(side ? a.x + a.w + 28 : W - Math.max(sr, 6) - 30) - 22}px;top:${top - 16}px`;
+      bar.style.cssText = `left:${(low ? a.x + a.w - 34 : side ? a.x + a.w + 28 : W - Math.max(sr, 6) - 30) - 22}px;top:${top - 16}px`;
     }
   }
   rects = [a, b];
