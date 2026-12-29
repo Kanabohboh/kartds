@@ -226,7 +226,7 @@ async function boot(buf, remember) {
   await readyP; if (!rd) return;
   code = id;
   const sav = await kvGet('save:' + id);
-  if (remember) { try { await kvSet('rom', buf); } catch (e) { console.warn('ROM を端末に残せませんでした', e); } if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); }
+  if (remember) { try { await kvSet('rom', buf); $('btnResume').hidden = false; } catch (e) { console.warn(e); setTimeout(toast, 2500, 'ROMを端末に残せませんでした。次回も選び直してください'); } if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); }
   worker.postMessage({ t: 'rom', rom: buf, save: sav }, [buf]);
   $('start').hidden = true; $('menu').hidden = true; acc = 0; running = true; layout(); hint();
 }
@@ -235,7 +235,15 @@ const LEAD = $('lead').textContent;
 $('btnPick').onclick = () => { running && startAudio(); $('file').value = ''; $('file').click(); };
 $('file').onchange = (e) => { startAudio(); pickFile(e.target.files[0]); };
 $('btnResume').onclick = async () => { startAudio(); const r = await kvGet('rom'); if (r) boot(r, false); else { $('btnResume').hidden = true; fail('端末に残したROMが見つかりません。もう一度ファイルを選んでください。'); } };
-kv('readonly', (s) => s.count('rom')).then((n) => { if (n) $('btnResume').hidden = false; }, () => {});
+// 一度読み込んだROMがあれば、開いただけで電源オンから始める。無いときだけ選択画面を出す
+(async () => {
+  const slow = setTimeout(() => { if (!running) $('start').hidden = false; }, 6000);
+  const r = await kvGet('rom'); if (r) $('btnResume').hidden = false;
+  if (r && !code) {
+    try { await boot(r, false); if (running && conf.sound) toast('画面に触ると音が出ます'); } catch (e) { fail('起動できませんでした。もう一度試してください。'); }
+  } else if (!code) $('start').hidden = false;
+  clearTimeout(slow);
+})();
 addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('drag'); });
 addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('drag'); });
 addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('drag'); pickFile(e.dataTransfer.files[0]); });
