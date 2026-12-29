@@ -70,22 +70,22 @@ addEventListener('keydown', (e) => { if (e.code === 'Escape' && running) return 
 addEventListener('keyup', (e) => { kbKeys &= ~(KEYMAP[e.code] || 0); });
 addEventListener('blur', () => { kbKeys = 0; });
 
-function hit(x, y) {   // 指の位置から押しているボタンを求める（近いボタンも拾う）
+function hit(x, y, held = 0) {   // 指の位置から押しているボタンを求める。held: 直前まで押していたもの（少しズレても離さない）
   let k = 0;
   for (const z of zones) {
-    const dx = x - z.x, dy = y - z.y;
+    const dx = x - z.x, dy = y - z.y, m = held & z.k ? 14 : 0;
     if (z.dpad) {
-      const r = Math.hypot(dx, dy); if (r > z.r * 1.35 || r < z.r * 0.16) continue;
+      const r = Math.hypot(dx, dy); if (r > z.r * (held & 0xF0 ? 1.8 : 1.35) || r < z.r * 0.1) continue;
       const a = Math.abs(dx), b = Math.abs(dy);
       if (a > b * 0.42) k |= dx > 0 ? 16 : 32; if (b > a * 0.42) k |= dy > 0 ? 128 : 64;
-    } else if (z.w) { if (Math.abs(dx) < z.w && Math.abs(dy) < z.h) k |= z.k; }
-    else if (Math.hypot(dx, dy) < z.r * 1.16) k |= z.k;
+    } else if (z.w) { if (Math.abs(dx) < z.w + m && dy > -z.h - m && dy < (z.down || z.h) + m) k |= z.k; }
+    else if (Math.hypot(dx, dy) < z.r * 1.16 + m || (z.up && Math.abs(dx) < z.r * 1.2 + m && dy <= 0 && dy > -z.up - m)) k |= z.k;
   }
   return k;
 }
 function refreshPad() {
   let k = 0; touch = null;
-  for (const p of ptr.values()) { if (p.screen) touch = p; else k |= hit(p.x, p.y); }
+  for (const p of ptr.values()) { if (p.screen) touch = p; else k |= p.k = hit(p.x, p.y, p.k); }
   if (k !== padKeys) {
     padKeys = k;
     for (const z of zones) if (z.dpad) z.el.querySelectorAll('.ar').forEach((a) => a.classList.toggle('on', !!(k & a.dataset.k))); else z.el.classList.toggle('on', !!(k & z.k));
@@ -170,8 +170,8 @@ function layout() {
       put('dpad', lx, ly, R * 2, R * 2, 0, { dpad: 1 });
       put('bL', lx, ly - R - 38 * z, 124 * z, 52 * z, K.SL, { w: 68 * z, h: 32 * z });
       const ax = W - Math.max(sr * 0.55, 6) - 56 * z, ay = H - Math.max(sb * 0.5, 6) - 54 * z;
-      put('bA', ax, ay, 100 * z, 100 * z, K.A);
-      put('bR', ax - 2, ay - 84 * z, 112 * z, 58 * z, K.SR, { w: 60 * z, h: 37 * z });      // A と R の間に親指を置くと同時押しになる
+      put('bA', ax, ay, 100 * z, 100 * z, K.A, { up: 80 * z });
+      put('bR', ax - 2, ay - 84 * z, 112 * z, 58 * z, K.SR, { w: 62 * z, h: 37 * z, down: 48 * z });   // A と R の境目あたりは広めに同時押しになる
       put('bB', ax - 98 * z, ay + 12 * z, 74 * z, 74 * z, K.B);
       put('bX', ax - 90 * z, ay - 66 * z, 48 * z, 48 * z, K.X); put('bY', ax - 146 * z, ay - 44 * z, 48 * z, 48 * z, K.Y);
       // 小さいボタンは画面表示に被らないよう、右の隙間にまとめる
