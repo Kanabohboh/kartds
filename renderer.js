@@ -34,8 +34,8 @@ void main(){
 }`;
 const VSQ = `#version 300 es
 precision highp float;
-uniform vec4 r; out vec2 v;
-void main(){ vec2 q = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)); v = q; gl_Position = vec4(r.xy + q * r.zw, 0.0, 1.0); }`;
+uniform vec4 r; uniform float rot; out vec2 v;
+void main(){ vec2 q = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)); v = rot > 1.5 ? vec2(1.0 - q.y, q.x) : rot > 0.5 ? vec2(q.y, 1.0 - q.x) : q; gl_Position = vec4(r.xy + q * r.zw, 0.0, 1.0); }`;
 // 輪郭線と霧
 const FSP = `#version 300 es
 precision highp float;
@@ -222,13 +222,13 @@ class Renderer {
       gl.viewport(0, 0, 256 * S, 192 * S); this.compose(0, -1, -1, 2, 2, 256 * S, 1);
     }
   }
-  compose(e, x, y, w, h, px, raw) {   // e: 0=エンジンA 1=エンジンB
+  compose(e, x, y, w, h, px, raw, rot = 0) {   // e: 0=エンジンA 1=エンジンB  rot: 1=左へ90度 2=右へ90度
     const gl = this.gl, U = this.pc.u, sh = this.shown[e], cap = sh ? this.caps[sh - 1] : null;
     gl.useProgram(this.pc.p); gl.bindVertexArray(this.vao0); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
     [this.t2, this.tl, cap || this.cur3 || this.col].forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); });
     gl.uniform1i(U.A, 0); gl.uniform1i(U.L, 1); gl.uniform1i(U.T3, 2);
     gl.uniform4f(U.mode, cap ? 2 : e === 0 && this.has3d ? 1 : 0, e * 384, e * 2, raw); gl.uniform2f(U.outPx, px, px * 0.75);
-    gl.uniform4f(U.r, x, y, w, h); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.activeTexture(gl.TEXTURE0);
+    gl.uniform4f(U.r, x, y, w, h); gl.uniform1f(U.rot, rot); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.activeTexture(gl.TEXTURE0);
   }
   draw3d(m) {
     const gl = this.gl, S = this.scale, W = 256 * S, H = 192 * S, G = new Uint32Array(m.geo, 0, 64), B = new Uint32Array(m.geo, 256, m.nb * 8), P = this.p3.u;
@@ -295,10 +295,10 @@ class Renderer {
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); this.cur3 = this.post; gl.activeTexture(gl.TEXTURE0);
     }
   }
-  present(rects) {   // rects: 上画面・下画面の位置 (実ピクセル, 左上原点)
+  present(rects, rot = 0) {   // rects: 上画面・下画面の位置 (実ピクセル, 左上原点)
     const gl = this.gl, W = this.cv.width, H = this.cv.height;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     if (!this.ready) return;
-    rects.forEach((r, i) => this.compose((i === 0) === !!this.swap ? 0 : 1, r.x / W * 2 - 1, 1 - (r.y + r.h) / H * 2, r.w / W * 2, r.h / H * 2, r.w, 0));
+    rects.forEach((r, i) => this.compose((i === 0) === !!this.swap ? 0 : 1, r.x / W * 2 - 1, 1 - (r.y + r.h) / H * 2, r.w / W * 2, r.h / H * 2, rot ? r.h : r.w, 0, rot));
   }
 }

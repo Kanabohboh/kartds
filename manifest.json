@@ -1,1 +1,1 @@
-{ "name": "カートDSプレイヤー", "short_name": "カートDS", "start_url": "./index.html", "orientation": "landscape", "display": "fullscreen", "background_color": "#23272e", "theme_color": "#23272e", "icons": [{ "src": "icon.png", "sizes": "180x180", "type": "image/png" }] }
+{ "name": "DS pocket", "short_name": "DS pocket", "start_url": "./index.html", "orientation": "landscape", "display": "fullscreen", "background_color": "#23272e", "theme_color": "#23272e", "icons": [{ "src": "icon.png", "sizes": "180x180", "type": "image/png" }] }

@@ -1,6 +1,6 @@
 // エミュレーター本体を動かす Worker
 'use strict';
-let ex, mem, saveQuiet = -1, pool2d = [], poolGeo = [], loaded = false, capRecent = 0;
+let ex, mem, id = '', saveQuiet = -1, pool2d = [], poolGeo = [], loaded = false, capRecent = 0;
 
 function grow(bytes) {
   const need = bytes - ex.memory.buffer.byteLength;
@@ -14,7 +14,7 @@ function setClock() {
 function postSave() {
   saveQuiet = -1;
   const b = mem.slice(ex.savePtr(), ex.savePtr() + ex.saveBytes());
-  postMessage({ t: 'save', buf: b }, [b]);
+  postMessage({ t: 'save', id, buf: b }, [b]);
 }
 function sendFrame() {
   const I = new Uint32Array(mem, ex.getInfo(), 24), xfer = [];
@@ -48,6 +48,8 @@ onmessage = async (e) => {
     const r = await WebAssembly.instantiate(d.wasm, {});
     ex = r.instance.exports; mem = ex.memory.buffer; postMessage({ t: 'ready' });
   } else if (d.t === 'rom') {
+    if (loaded && saveQuiet >= 0) postSave();
+    id = d.id; capRecent = 0;
     const base = ex.heapBase(), rom = new Uint8Array(d.rom);
     grow(base + rom.length + 65536);
     new Uint8Array(mem).set(rom, base); ex.setRom(base, rom.length);
@@ -63,8 +65,8 @@ onmessage = async (e) => {
     if (d.f2) pool2d.push(d.f2); if (d.geo) poolGeo.push(d.geo);
     if (!loaded) return;
     const t0 = performance.now();
-    ex.input(d.keys, d.touch, d.x, d.y);
     for (let i = 0; i < d.n; i++) {
+      ex.input(d.keys, d.inp[i * 3], d.inp[i * 3 + 1], d.inp[i * 3 + 2]);
       const lastOne = i === d.n - 1;
       ex.frame(lastOne || capRecent > 0 ? 0 : 1);
       const cap = new Uint32Array(mem, ex.getInfo(), 24)[19]; if (cap) capRecent = 8; else if (capRecent) capRecent--;

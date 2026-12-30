@@ -13,7 +13,7 @@ struct Vtx; extern Vtx *listV;
 void gxForgetTextures();
 
 EXPORT(heapBase) u32 heapBase() { return ((u32)&__heap_base + 0xFFFF) & ~0xFFFFu; }
-EXPORT(setRom) void setRom(u32 p, u32 size) { rom = (u8 *)p; romSize = size; }
+EXPORT(setRom) void setRom(u32 p, u32 size) { rom = (u8 *)p; romSize = size; cartReset(); }
 EXPORT(savePtr) u32 savePtr() { return (u32)saveMem; }
 EXPORT(saveBytes) u32 saveBytes() { return saveSize; }
 EXPORT(saveTaken) u32 saveTaken() { u32 d = saveDirty; saveDirty = 0; return d; }

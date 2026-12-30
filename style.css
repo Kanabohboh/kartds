@@ -8,6 +8,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color:
 #kerb { position: absolute; height: 6px; background: repeating-linear-gradient(90deg, var(--red) 0 22px, var(--line) 22px 44px); }
 #pad { position: absolute; inset: 0; }
 #pad.off { display: none; }
+#bPause, #pad.rhythm .b { display: none; }
+#pad.rhythm #bPause { display: flex; color: var(--line); font-size: 13px; }
+/* リズム天国: 余った側のはじきパッド */
+#flick { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center; border-radius: 18px; background: var(--road); color: var(--dim); font-size: 14px; font-weight: 700; line-height: 1.8; }
+#flick.on { background: var(--road2); }
+#flick.under { border-radius: 18px 18px 0 0; } #flick.under span { display: none; }
 /* 横持ち: 画面に重ねる半透明ボタン */
 #pad.over .b { opacity: .5; border-color: rgba(255, 255, 255, .75); text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
 #pad.over #bB { text-shadow: none; }
@@ -40,12 +46,23 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color:
 #start, #menu { position: fixed; inset: 0; display: flex; overflow: auto; padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
 #start { background: var(--road); }
 #menu { background: rgba(10, 12, 16, .6); }
-.card, .sheet { margin: auto; width: 100%; max-width: 400px; }
-.stripe { height: 14px; margin-bottom: 26px; transform: skewX(-18deg); background: repeating-linear-gradient(90deg, var(--red) 0 34px, var(--line) 34px 68px); }
+.card { margin: auto; width: 100%; max-width: 720px; }
+.sheet { margin: auto; width: 100%; max-width: 400px; }
 h1 { font-size: 28px; margin: 0 0 12px; line-height: 1.3; }
+#start h1 { margin: 0 0 16px; }
+.shelf { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.cart { display: block; position: relative; padding: 12px 12px 14px; text-align: left; border: 0; color: var(--line); background: #15181d; border-radius: 16px 16px 8px 8px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%); }
+.cart svg { display: block; width: 100%; height: clamp(84px, 32vh, 150px); border-radius: 8px; }
+.cart b { display: block; font-size: 17px; margin: 12px 4px 10px; }
+.cart .act { display: inline-block; margin: 0 4px; padding: 9px 20px; border-radius: 99px; font-size: 15px; font-weight: 700; background: var(--line); color: #15181d; }
+.cart.empty svg { opacity: .35; }
+.cart.empty .act { background: var(--road2); color: var(--line); }
+.cart:active { transform: scale(.98); }
+#start #lead { font-size: 13px; margin: 16px 0 0; color: var(--dim); }
+#start #lead:empty { display: none; }
+@media (max-width: 520px) { .shelf { grid-template-columns: 1fr; } .cart svg { height: 110px; } }
 h2 { font-size: 20px; margin: 0 0 14px; }
 p { line-height: 1.75; font-size: 15px; margin: 0 0 20px; color: #d5d9e0; }
-.drop { font-size: 13px; color: var(--dim); margin: 16px 0 0; }
 #err { color: #ffd2d3; background: #6b1a1e; border-left: 6px solid var(--red); padding: 10px 14px; margin: 18px 0 0; }
 #err:empty, .note:empty { display: none; }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -63,6 +80,6 @@ button:focus-visible { outline: 3px solid var(--yel); outline-offset: 2px; }
 .note { font-size: 12.5px; margin: 12px 0 0; color: var(--dim); }
 #toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 10px); transform: translateX(-50%); background: var(--line); color: #15181d; padding: 8px 16px; border-radius: 99px; font-size: 13px; font-weight: 700; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; }
 #toast.on { opacity: 1; }
-body.drag #start .card { outline: 4px dashed var(--yel); outline-offset: 18px; }
+body.drag #start .shelf { outline: 4px dashed var(--yel); outline-offset: 18px; }
 @media (max-height: 460px) { .sheet { max-width: 660px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; padding: 14px 18px; } .sheet h2 { margin: 0 0 8px; } .sheet > .row, .sheet h2, .sheet > .go { grid-column: 1; } .acts { grid-column: 2; grid-row: 1 / span 5; } .note { grid-column: 1 / -1; margin-top: 8px; } #menu .go { padding: 10px; } .row { margin: 7px 0; } .plain { padding: 9px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

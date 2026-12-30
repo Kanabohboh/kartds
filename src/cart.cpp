@@ -5,13 +5,25 @@ u8 *rom; u32 romSize;
 u8 saveMem[0x100000]; u32 saveSize = 0x40000, saveDirty;
 static u32 auxCnt, auxData, romCtl; static u8 cmd[8];
 static u32 xferLeft, xferAddr, xferKind, xferOwner;
+u32 chipId() { return 0xC2 | (((1u << ((rom[0x14] & 15) + 17)) >> 20) - 1) << 8; }   // 容量入りの識別番号
 static u32 svCmd, svCount, svAddr, svWel;
 
-void cartReset() { auxCnt = auxData = romCtl = 0; xferLeft = 0; svCount = 0; svWel = 0; }
+static u32 svEep;                       // 1: EEPROM 64KB（リズム天国ゴールド） 0: FLASH 256KB（マリオカートDS）
+void cartReset() {
+    svEep = rom && romSize > 0x200 && rom[12] == 'Y' && rom[13] == 'L' && rom[14] == 'Z';
+    saveSize = svEep ? 0x10000 : 0x40000;
+    auxCnt = auxData = romCtl = 0; xferLeft = 0; svCount = 0; svWel = 0; }
 
-// ---------------------------------------------------------------- セーブ (FLASH 256KB)
+// ---------------------------------------------------------------- セーブ (EEPROM / FLASH)
 static void saveSpi(u32 v) {
     if (svCount == 0) { svCmd = v; svAddr = 0; auxData = 0xFF; if (v == 6) svWel = 2; if (v == 4) svWel = 0; }
+    else if (svEep) {
+        if (svCmd == 5) auxData = svWel;
+        else if ((svCmd == 2 || svCmd == 3) && svCount <= 2) svAddr = (svAddr << 8) | v;
+        else if (svCmd == 3) auxData = saveMem[svAddr++ & 0xFFFF];
+        else if (svCmd == 2) { saveMem[svAddr & 0xFFFF] = v; svAddr = (svAddr & ~0x7Fu) | ((svAddr + 1) & 0x7F); saveDirty = 1; }
+        else auxData = 0xFF;
+    }
     else switch (svCmd) {
     case 0x03: case 0x0B:
         if (svCount <= 3) { svAddr = (svAddr << 8) | v; }
@@ -53,9 +65,9 @@ u32 cartData(int p) {
     u32 v = 0xFFFFFFFF;
     if (xferKind == 1) {
         u32 a = xferAddr; if (a < 0x8000) a = 0x8000 + (a & 0x1FF);
-        a &= romSize - 1; v = rd32(rom + a);
+        a &= (0x20000u << (rom[0x14] & 15)) - 1; if (a + 4 <= romSize) v = rd32(rom + a);   // 使っていない末尾は読み込まずに済ませる
         xferAddr = (xferAddr & ~0xFFFu) | ((xferAddr + 4) & 0xFFF);
-    } else if (xferKind == 2) v = 0x00001FC2;
+    } else if (xferKind == 2) v = chipId();
     if (--xferLeft == 0) { romCtl &= ~0x00800000u; xferOwner = p; evSet(EV_CART, curTime(p) + 200); }
     return v;
 }
@@ -67,7 +79,7 @@ void cartWrite(int p, u32 a, u32 v, u32 mask) {
             u32 old = auxCnt; auxCnt = (auxCnt & ~mask & 0xFFFF) | (v & mask & 0xFFFF);
             if ((old & 0x8000) && !(auxCnt & 0x8000)) svCount = 0;
         }
-        if (mask & 0xFF0000) { saveSpi((v >> 16) & 0xFF); if (!(auxCnt & 0x40)) svCount = 0; }
+        if (mask & 0xFF0000) { saveSpi((v >> 16) & 0xFF); if (!(auxCnt & 0x40)) { if (svEep && svCmd == 2) svWel = 0; svCount = 0; } }
         break;
     case 0x1A8: case 0x1AC: for (int i = 0; i < 4; i++) if (mask & (0xFFu << (i * 8))) cmd[(a & 4) + i] = v >> (i * 8); break;
     case 0x1A4: {

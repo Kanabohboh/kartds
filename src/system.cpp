@@ -526,9 +526,10 @@ void systemReset() {
         cpu[p].pc = entry; cpu[p].R[12] = cpu[p].R[14] = entry;
     }
     u8 *m = mainRam + 0x3FF000;
-    wr32(m + 0x800, 0x00001FC2); wr32(m + 0x804, 0x00001FC2); wr16(m + 0x808, rd16(rom + 0x15E)); wr16(m + 0x80A, rd16(rom + 0x6C));
+    u32 id = chipId();
+    wr32(m + 0x800, id); wr32(m + 0x804, id); wr16(m + 0x808, rd16(rom + 0x15E)); wr16(m + 0x80A, rd16(rom + 0x6C));
     wr16(m + 0x850, 0x5835); wr16(m + 0x880, 7); wr16(m + 0x884, 6);
-    wr32(m + 0xC00, 0x00001FC2); wr32(m + 0xC04, 0x00001FC2); wr16(m + 0xC08, rd16(rom + 0x15E)); wr16(m + 0xC0A, rd16(rom + 0x6C));
+    wr32(m + 0xC00, id); wr32(m + 0xC04, id); wr16(m + 0xC08, rd16(rom + 0x15E)); wr16(m + 0xC0A, rd16(rom + 0x6C));
     wr16(m + 0xC10, 0x5835); wr16(m + 0xC40, 1);
     memcpy(m + 0xC80, firmware + 0x3FF00, 0x70);
     cpu[0].R[13] = 0x03002F7C; cpu[0].bankSp[2] = 0x03003F80; cpu[0].bankSp[3] = 0x03003FC0;

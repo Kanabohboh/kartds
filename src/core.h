@@ -1,4 +1,4 @@
-// マリオカートDS専用エミュレーター 共通定義
+// DS pocket 共通定義（マリオカートDS / リズム天国ゴールド用）
 #pragma once
 typedef unsigned char u8;
 typedef unsigned short u16;
@@ -146,7 +146,7 @@ bool dmaArmed(int p, int mode);
 // カートリッジ / 周辺
 extern u8 *rom; extern u32 romSize;
 extern u8 saveMem[0x100000]; extern u32 saveSize, saveDirty;
-void cartReset();
+void cartReset(); u32 chipId();
 void cartWrite(int p, u32 a, u32 v, u32 mask);
 u32 cartRead(int p, u32 a);
 u32 cartData(int p);
